@@ -1,32 +1,120 @@
+
 "use client";
 
 import { useState } from "react";
 import Link from "next/link";
+
 import {
   ArrowUpRight,
-  ChevronLeft,
-  ChevronRight,
+  Briefcase,
+  Building2,
+  Bug,
+  CalendarCheck,
+  Cloud,
+  Database,
+  FileText,
+  Gauge,
+  Globe,
+  HardDrive,
+  Landmark,
+  Laptop,
+  Layers,
+  LayoutDashboard,
+  Mail,
   MousePointer2,
+  PenTool,
+  Palette,
+  Plug,
+  Rocket,
+  Search,
+  Settings,
+  ShieldCheck,
+  ShoppingBag,
+  ShoppingCart,
+  Smartphone,
   Sparkles,
-  X,
+  Store,
+  Target,
+  TrendingUp,
+  Undo2,
+  User,
+  Users,
+  Workflow,
+  Wrench,
+  Zap,
 } from "lucide-react";
 
 import { megaMenus } from "../../data/megaMenuData";
 
-/* =========================================
-   SMALL HELPERS
-========================================= */
+/* MOBILE ITEM ICONS */
+
+const itemIcons = {
+  "User Research": Search,
+  Wireframing: PenTool,
+  "Website Design": Palette,
+  "Design Systems": Layers,
+  "Brand Identity": Sparkles,
+  "App UI Design": Smartphone,
+
+  "Business Websites": Building2,
+  "Landing Pages": FileText,
+  "Corporate Websites": Store,
+  "E-commerce Stores": ShoppingCart,
+  "Portfolio Websites": User,
+  "SEO Ready Setup": TrendingUp,
+
+  "Admin Dashboards": LayoutDashboard,
+  "Custom Applications": Users,
+  "CRM Systems": Database,
+  "API Integrations": Plug,
+  "SaaS Products": Rocket,
+  "Workflow Automation": Workflow,
+
+  "Domain Setup": Globe,
+  "Cloud Deployment": Cloud,
+  "SSL Security": ShieldCheck,
+  "Email Setup": Mail,
+  Backups: HardDrive,
+  "CDN & Speed": Zap,
+
+  "Website Maintenance": Wrench,
+  "Bug Fixes": Bug,
+  Performance: Gauge,
+  "Security Updates": ShieldCheck,
+  "Content Updates": FileText,
+  "Monthly Support Plans": CalendarCheck,
+
+  Startups: Rocket,
+  "Small Business": Store,
+  Enterprise: Landmark,
+  Agencies: Briefcase,
+  "Custom Solutions": Settings,
+
+  "Web Applications": Laptop,
+
+  "Launch Your Business": Rocket,
+  "Grow Your Brand": TrendingUp,
+  "Generate More Leads": Target,
+  "Sell Online": ShoppingBag,
+  "Automate Operations": Workflow,
+};
+
+const iconFor = (item, category) =>
+  item.icon || itemIcons[item.title] || category.icon || Layers;
+
+/* BADGE */
 
 function Badge({ children }) {
   return (
-    <span className="rounded-md bg-violet-500/20 px-2 py-0.5 text-[11px] font-medium leading-4 text-violet-300">
+    <span className="rounded border border-primary/20 bg-primary/15 px-2 py-0.5 text-[11px] font-medium leading-4 text-secondary">
       {children}
     </span>
   );
 }
 
-/* Glowing icon tile used in the featured card (desktop) */
-function FeaturedVisual({ icon: Icon, accent }) {
+/* FEATURED VISUAL */
+
+function FeaturedVisual({ icon: Icon = Layers, accent = "#7C3AED" }) {
   const sizes = [168, 132, 100];
   const border = ["26", "40", "5c"];
   const fill = ["0d", "16", "24"];
@@ -34,25 +122,30 @@ function FeaturedVisual({ icon: Icon, accent }) {
 
   return (
     <div className="relative my-5 flex h-48 items-center justify-center">
-      {sizes.map((size, i) => (
+      {sizes.map((size, index) => (
         <span
           key={size}
           className="absolute rounded-[2rem] border"
           style={{
             width: size,
             height: size,
-            borderColor: `${accent}${border[i]}`,
-            background: `${accent}${fill[i]}`,
-            transform: `rotate(${rotate[i]}deg)`,
+            borderColor: `${accent}${border[index]}`,
+            background: `${accent}${fill[index]}`,
+            transform: `rotate(${rotate[index]}deg)`,
           }}
         />
       ))}
 
-      <div className="relative flex h-20 w-20 items-center justify-center rounded-2xl border border-white/15 bg-gradient-to-br from-[#3b3b45] to-[#16161b] shadow-2xl">
-        <Icon size={34} strokeWidth={1.5} className="text-white" />
+      <div className="relative flex h-20 w-20 items-center justify-center rounded-2xl border border-white/10 bg-gradient-to-br from-[#272033] to-[#18181B] shadow-2xl shadow-black/30">
+        <Icon
+          size={34}
+          strokeWidth={1.5}
+          className="text-secondary"
+        />
+
         <Sparkles
           size={14}
-          className="absolute bottom-3 right-3 text-white/60"
+          className="absolute bottom-3 right-3 text-primary"
         />
       </div>
 
@@ -64,29 +157,32 @@ function FeaturedVisual({ icon: Icon, accent }) {
   );
 }
 
-/* =========================================
-   DESKTOP MEGA MENU
-   [ category list ] | [ items ] | [ featured card ]
-========================================= */
+/* DESKTOP MEGA MENU */
 
 function DesktopMegaMenu({ type, onClose }) {
   const menu = megaMenus[type];
-  const [activeId, setActiveId] = useState(menu.categories[0].id);
+
+  const [activeId, setActiveId] = useState(
+    menu.categories[0]?.id
+  );
 
   const current =
     menu.categories.find((category) => category.id === activeId) ||
     menu.categories[0];
 
+  if (!current) return null;
+
   const featured = current.featured;
 
   return (
-    <div className="mx-auto grid min-h-[430px] max-w-[1400px] grid-cols-[230px_minmax(0,1fr)_290px] gap-6 px-6 py-8 text-white xl:grid-cols-[290px_minmax(0,1fr)_350px] xl:gap-10 xl:px-8">
+    <div className="mx-auto grid min-h-[430px] max-w-[1400px] grid-cols-[230px_minmax(0,1fr)_290px] gap-6 px-6 py-8 text-text-primary-dark xl:grid-cols-[290px_minmax(0,1fr)_350px] xl:gap-10 xl:px-8">
 
-      {/* ---------- Left: categories ---------- */}
-      <div className="flex flex-col border-r border-white/10 pr-6 xl:pr-8">
+      {/* LEFT: CATEGORIES */}
+
+      <div className="flex flex-col border-r border-border-primary-dark pr-6 xl:pr-8">
         <div className="space-y-1.5" role="tablist">
           {menu.categories.map((category) => {
-            const Icon = category.icon;
+            const Icon = category.icon || Layers;
             const active = category.id === current.id;
 
             return (
@@ -100,11 +196,16 @@ function DesktopMegaMenu({ type, onClose }) {
                 onClick={() => setActiveId(category.id)}
                 className={`flex w-full cursor-pointer items-center gap-3 rounded-xl px-4 py-3 text-left text-[15px] font-medium transition-colors ${
                   active
-                    ? "bg-white/10 text-white"
-                    : "text-white/70 hover:bg-white/5 hover:text-white"
+                    ? "border border-primary/20 bg-primary/15 text-secondary"
+                    : "border border-transparent text-text-secondary-dark hover:bg-background-secondary-dark hover:text-text-primary-dark"
                 }`}
               >
-                <Icon size={18} className="shrink-0" />
+                <Icon
+                  size={18}
+                  className={`shrink-0 ${
+                    active ? "text-secondary" : "text-text-muted"
+                  }`}
+                />
                 {category.title}
               </button>
             );
@@ -114,22 +215,27 @@ function DesktopMegaMenu({ type, onClose }) {
         <Link
           href={menu.allLink}
           onClick={onClose}
-          className="mt-auto inline-flex items-center gap-2 px-4 pt-6 text-sm font-semibold text-blue-400 transition-colors hover:text-blue-300"
+          className="mt-auto inline-flex items-center gap-2 px-4 pt-6 text-sm font-semibold text-secondary transition-colors hover:text-primary"
         >
           {menu.allLabel}
           <ArrowUpRight size={16} />
         </Link>
       </div>
 
-      {/* ---------- Middle: items ---------- */}
+      {/* MIDDLE: ITEMS */}
+
       <div key={current.id}>
         {current.sections.map((section, index) => (
           <div
             key={index}
-            className={index > 0 ? "mt-8 border-t border-white/10 pt-7" : ""}
+            className={
+              index > 0
+                ? "mt-8 border-t border-border-primary-dark pt-7"
+                : ""
+            }
           >
             {section.title && (
-              <p className="mb-5 text-xs font-semibold uppercase tracking-wide text-white/45">
+              <p className="mb-5 text-xs font-semibold uppercase tracking-wide text-text-muted">
                 {section.title}
               </p>
             )}
@@ -143,13 +249,14 @@ function DesktopMegaMenu({ type, onClose }) {
                   className="group block"
                 >
                   <span className="flex flex-wrap items-center gap-2">
-                    <span className="text-[15px] font-semibold text-white transition-colors group-hover:text-blue-400">
+                    <span className="text-[15px] font-semibold text-text-primary-dark transition-colors group-hover:text-secondary">
                       {item.title}
                     </span>
+
                     {item.badge && <Badge>{item.badge}</Badge>}
                   </span>
 
-                  <span className="mt-1.5 block text-[15px] leading-6 text-white/50">
+                  <span className="mt-1.5 block text-[15px] leading-6 text-text-secondary-dark">
                     {item.description}
                   </span>
                 </Link>
@@ -159,10 +266,11 @@ function DesktopMegaMenu({ type, onClose }) {
         ))}
       </div>
 
-      {/* ---------- Right: featured card ---------- */}
-      <div className="flex flex-col rounded-2xl bg-[#151515] p-6">
+      {/* RIGHT: FEATURED CARD */}
+
+      <div className="flex flex-col rounded-2xl border border-border-primary-dark bg-background-secondary-dark p-6">
         <div className="flex items-center justify-between">
-          <p className="text-xs font-bold uppercase tracking-wide text-white">
+          <p className="text-xs font-bold uppercase tracking-wide text-text-primary-dark">
             {featured.label}
           </p>
 
@@ -170,26 +278,29 @@ function DesktopMegaMenu({ type, onClose }) {
             href={featured.link}
             onClick={onClose}
             aria-label={featured.button}
-            className="text-white/80 transition-colors hover:text-white"
+            className="text-text-secondary-dark transition-colors hover:text-secondary"
           >
             <ArrowUpRight size={18} />
           </Link>
         </div>
 
-        <FeaturedVisual icon={current.icon} accent={current.accent} />
+        <FeaturedVisual
+          icon={current.icon}
+          accent={current.accent || "#7C3AED"}
+        />
 
-        <h3 className="text-xl font-semibold leading-snug text-white">
+        <h3 className="text-xl font-semibold leading-snug text-text-primary-dark">
           {featured.title}
         </h3>
 
-        <p className="mt-2 text-[15px] leading-6 text-white/60">
+        <p className="mt-2 text-[15px] leading-6 text-text-secondary-dark">
           {featured.description}
         </p>
 
         <Link
           href={featured.link}
           onClick={onClose}
-          className="mt-auto flex items-center justify-center rounded-xl bg-white py-3.5 text-sm font-semibold text-black transition-colors hover:bg-blue-50"
+          className="mt-auto flex items-center justify-center rounded-xl bg-primary py-3.5 text-sm font-semibold text-white transition-colors hover:bg-secondary"
         >
           {featured.button}
         </Link>
@@ -198,169 +309,144 @@ function DesktopMegaMenu({ type, onClose }) {
   );
 }
 
-/* =========================================
-   MOBILE: DROPDOWN LIST (inside the sidebar)
-   Shown under "Services" / "Solutions".
-   Clicking a category opens its own full page.
-========================================= */
+/* MOBILE CATEGORY LIST */
 
-export function MobileCategoryList({ type, onSelect, onClose }) {
+export function MobileCategoryList({ type, onSelect }) {
   const menu = megaMenus[type];
+
   if (!menu) return null;
 
   return (
-    <div className="mb-3 ml-3 border-l border-white/10 pb-1 pl-3 pt-1">
-      {menu.categories.map((item) => {
-        const Icon = item.icon;
+    <div className="border-t border-border-primary-dark pb-2">
+      {menu.categories.map((category) => {
+        const Icon = category.icon || Layers;
 
         return (
           <button
-            key={item.id}
+            key={category.id}
             type="button"
-            onClick={() => onSelect(item.id)}
-            className="flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-3 text-left text-[15px] text-white/80 transition-colors hover:bg-white/5 hover:text-white"
+            onClick={() => onSelect(category.id)}
+            className="flex w-full cursor-pointer items-center gap-4 py-4 pl-5 text-left text-base text-text-secondary-dark transition-colors hover:text-secondary"
           >
-            <Icon size={18} className="shrink-0 text-white/60" />
-            <span className="flex-1">{item.title}</span>
-            <ChevronRight size={16} className="text-white/40" />
+            <Icon
+              size={20}
+              className="shrink-0 text-text-muted"
+            />
+            <span>{category.title}</span>
           </button>
         );
       })}
-
-      <Link
-        href={menu.allLink}
-        onClick={onClose}
-        className="flex items-center gap-2 px-3 py-3 text-sm font-semibold text-blue-400"
-      >
-        {menu.allLabel}
-        <ArrowUpRight size={16} />
-      </Link>
     </div>
   );
 }
 
-/* =========================================
-   MOBILE: FULL PAGE FOR ONE CATEGORY
-   Slides in from the right over the sidebar.
-========================================= */
+/* MOBILE CATEGORY DETAIL PANEL */
 
-export function MobileCategoryPanel({ type, categoryId, onBack, onClose }) {
+export function MobileCategoryPanel({
+  type,
+  categoryId,
+  onBack,
+  onClose,
+}) {
   const menu = megaMenus[type];
-  const category = menu?.categories.find((item) => item.id === categoryId);
+
+  const category = menu?.categories.find(
+    (item) => item.id === categoryId
+  );
 
   if (!category) return null;
 
-  const Icon = category.icon;
-
   return (
-    <div className="flex h-full flex-col">
-      {/* Top bar */}
-      <div className="flex h-20 shrink-0 items-center justify-between border-b border-white/10 px-5">
-        <button
-          type="button"
-          onClick={onBack}
-          className="flex cursor-pointer items-center gap-3 text-xs font-semibold uppercase tracking-widest text-white/70 transition-colors hover:text-white"
-        >
-          <ChevronLeft size={18} />
-          {menu.title}
-        </button>
+    <div className="h-full overflow-y-auto overscroll-contain bg-background-primary-dark px-5 pb-10 pt-5">
 
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Close navigation"
-          className="flex h-11 w-11 cursor-pointer items-center justify-center rounded border border-white/15 text-white"
-        >
-          <X size={20} />
-        </button>
-      </div>
+      {/* BACK BUTTON */}
 
-      {/* Scrollable page */}
-      <div className="flex-1 overflow-y-auto overscroll-contain px-5 pb-10 pt-6">
+      <button
+        type="button"
+        onClick={onBack}
+        className="flex cursor-pointer items-center gap-4 py-3 text-[17px] font-medium text-text-primary-dark transition-colors hover:text-secondary"
+      >
+        <Undo2 size={22} className="shrink-0" />
+        {category.title}
+      </button>
 
-        {/* Hero */}
-        <div
-          className="relative overflow-hidden rounded-2xl border border-white/10 p-5"
-          style={{
-            background: `linear-gradient(135deg, ${category.accent}40, #151515 70%)`,
-          }}
-        >
+      {/* CATEGORY ITEMS */}
+
+      <div className="mt-5">
+        {category.sections.map((section, index) => (
           <div
-            className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full blur-3xl"
-            style={{ background: `${category.accent}55` }}
-          />
+            key={index}
+            className={index > 0 ? "mt-8" : ""}
+          >
+            {section.title && (
+              <p className="mb-5 text-xs font-semibold uppercase tracking-widest text-text-muted">
+                {section.title}
+              </p>
+            )}
 
-          <div className="relative flex h-14 w-14 items-center justify-center rounded-2xl border border-white/15 bg-gradient-to-br from-[#3b3b45] to-[#16161b] shadow-xl">
-            <Icon size={26} strokeWidth={1.5} className="text-white" />
-          </div>
+            <div className="space-y-8">
+              {section.items.map((item) => {
+                const Icon = iconFor(item, category);
 
-          <h2 className="relative mt-5 text-2xl font-semibold leading-tight text-white">
-            {category.title}
-          </h2>
-
-          <p className="relative mt-2 text-[15px] leading-6 text-white/65">
-            {category.featured.description}
-          </p>
-        </div>
-
-        {/* Items */}
-        <div className="mt-6">
-          {category.sections.map((section, index) => (
-            <div
-              key={index}
-              className={index > 0 ? "mt-5 border-t border-white/10 pt-5" : ""}
-            >
-              {section.title && (
-                <p className="mb-2 px-4 text-xs font-semibold uppercase tracking-widest text-white/40">
-                  {section.title}
-                </p>
-              )}
-
-              <div className="space-y-1">
-                {section.items.map((item) => (
+                return (
                   <Link
                     key={item.title}
                     href={item.link}
                     onClick={onClose}
-                    className="block rounded-2xl px-4 py-3.5 transition-colors hover:bg-white/5 active:bg-white/10"
+                    className="flex items-start gap-4"
                   >
-                    <span className="flex flex-wrap items-center gap-2">
-                      <span className="text-base font-semibold text-white">
-                        {item.title}
-                      </span>
-                      {item.badge && <Badge>{item.badge}</Badge>}
-                    </span>
+                    <Icon
+                      size={22}
+                      className="mt-0.5 shrink-0 text-secondary"
+                    />
 
-                    <span className="mt-1 block text-[15px] leading-6 text-white/50">
-                      {item.description}
+                    <span className="min-w-0 flex-1">
+                      <span className="flex flex-wrap items-center gap-2">
+                        <span className="text-[17px] font-medium text-text-primary-dark transition-colors hover:text-secondary">
+                          {item.title}
+                        </span>
+
+                        {item.badge && (
+                          <Badge>{item.badge}</Badge>
+                        )}
+                      </span>
+
+                      <span className="mt-1.5 block text-base leading-7 text-text-secondary-dark">
+                        {item.description}
+                      </span>
                     </span>
                   </Link>
-                ))}
-              </div>
+                );
+              })}
             </div>
-          ))}
-        </div>
+          </div>
+        ))}
+      </div>
 
-        {/* CTA */}
+      {/* CATEGORY CTA */}
+
+      {category.featured?.link && (
         <Link
           href={category.featured.link}
           onClick={onClose}
-          className="mt-6 flex items-center justify-center gap-2 rounded-xl bg-white py-4 text-sm font-semibold text-black transition-colors hover:bg-blue-50"
+          className="mt-10 flex w-full items-center justify-center rounded bg-primary py-4 text-base font-semibold text-white transition-colors hover:bg-secondary"
         >
           {category.featured.button}
-          <ArrowUpRight size={16} />
         </Link>
-      </div>
+      )}
     </div>
   );
 }
 
-/* =========================================
-   EXPORTED MEGA MENU (desktop)
-========================================= */
+/* EXPORTED DESKTOP MEGA MENU */
 
 export default function MegaMenu({ type, onClose }) {
   if (!megaMenus[type]) return null;
 
-  return <DesktopMegaMenu type={type} onClose={onClose} />;
+  return (
+    <DesktopMegaMenu
+      type={type}
+      onClose={onClose}
+    />
+  );
 }
