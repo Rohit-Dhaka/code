@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useRef, useState } from "react";
@@ -39,19 +38,85 @@ const navLinks = [
   { name: "Contact", href: "/contact", icon: Mail },
 ];
 
+/* CSS variable that always holds the visible height of the announcement bar.
+   Header, backdrop and sidebar all use it, so they start BELOW the bar and
+   the bar stays visible while the sidebar is open. */
+const OFFSET = "var(--announcement-offset, 0px)";
+
 export default function Navbar() {
   const pathname = usePathname();
 
-  /* Desktop */
   const [activeMenu, setActiveMenu] = useState(null);
 
-  /* Mobile */
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileDropdown, setMobileDropdown] = useState(null);
   const [detail, setDetail] = useState(null);
   const [detailOpen, setDetailOpen] = useState(false);
 
+  const headerRef = useRef(null);
   const timeoutRef = useRef(null);
+
+  /* =========================================
+     ANNOUNCEMENT BAR OFFSET (live)
+
+     Your announcement bar element needs: data-announcement-bar
+
+     - Works if the bar is fixed / sticky / normal (scrolls away)
+     - Works if the bar mounts late or gets dismissed
+     - Writes a CSS variable, so no re-render on scroll
+  ========================================= */
+
+  useEffect(() => {
+    let frame = 0;
+    let observedElement = null;
+
+    const resizeObserver = new ResizeObserver(() => schedule());
+
+    function update() {
+      frame = 0;
+
+      const element = document.querySelector("[data-announcement-bar]");
+
+      if (element !== observedElement) {
+        if (observedElement) resizeObserver.unobserve(observedElement);
+        if (element) resizeObserver.observe(element);
+        observedElement = element;
+      }
+
+      const offset = element
+        ? Math.max(0, Math.round(element.getBoundingClientRect().bottom))
+        : 0;
+
+      headerRef.current?.style.setProperty(
+        "--announcement-offset",
+        `${offset}px`
+      );
+    }
+
+    function schedule() {
+      if (!frame) frame = requestAnimationFrame(update);
+    }
+
+    update();
+
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+
+    /* Catches the bar being added / removed after the first render */
+    const mutationObserver = new MutationObserver(schedule);
+    mutationObserver.observe(document.body, {
+      childList: true,
+      subtree: true,
+    });
+
+    return () => {
+      cancelAnimationFrame(frame);
+      resizeObserver.disconnect();
+      mutationObserver.disconnect();
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+    };
+  }, []);
 
   const isActive = (href) => {
     if (href === "/") return pathname === "/";
@@ -174,8 +239,11 @@ export default function Navbar() {
   }, []);
 
   return (
-    <header className="sticky top-0 z-50 w-full bg-[#080808] text-white">
-
+    <header
+      ref={headerRef}
+      className="sticky z-50 w-full bg-[#080808] text-white"
+      style={{ top: OFFSET }}
+    >
       {/* Main Navbar */}
 
       <nav className="relative z-[60] border-b border-white/10 bg-[#080808]">
@@ -187,9 +255,20 @@ export default function Navbar() {
             href="/"
             onClick={closeAllMenus}
             aria-label="MyAgency Home"
-            className="group flex shrink-0 items-center"
+            className="group hidden shrink-0 items-center lg:flex"
           >
             <Logo className="h-10 w-auto transition-transform duration-300 group-hover:scale-105" />
+          </Link>
+
+          {/* Mobile Logo Icon */}
+
+          <Link
+            href="/"
+            onClick={closeAllMenus}
+            aria-label="MyAgency Home"
+            className="flex shrink-0 items-center lg:hidden"
+          >
+            <LogoIcon className="h-10 w-10" />
           </Link>
 
           {/* Desktop Navigation */}
@@ -211,21 +290,13 @@ export default function Navbar() {
                   >
                     <Link
                       href={link.href}
-                      className={`group relative flex h-full items-center font-body text-sm font-medium transition-colors ${
+                      className={`flex h-full items-center font-body text-sm font-medium transition-colors ${
                         active || isMegaActive
                           ? "text-white"
                           : "text-white/60 hover:text-white"
                       }`}
                     >
                       {link.name}
-
-                      <span
-                        className={`absolute bottom-5 left-0 h-0.5 bg-blue-500 transition-all duration-300 ${
-                          active || isMegaActive
-                            ? "w-full"
-                            : "w-0 group-hover:w-full"
-                        }`}
-                      />
                     </Link>
 
                     <button
@@ -251,17 +322,11 @@ export default function Navbar() {
                   key={link.href}
                   href={link.href}
                   onMouseEnter={() => handleMenuEnter(null)}
-                  className={`group relative flex h-full items-center font-body text-sm font-medium transition-colors ${
+                  className={`flex h-full items-center font-body text-sm font-medium transition-colors ${
                     active ? "text-white" : "text-white/60 hover:text-white"
                   }`}
                 >
                   {link.name}
-
-                  <span
-                    className={`absolute bottom-5 left-0 h-0.5 bg-blue-500 transition-all duration-300 ${
-                      active ? "w-full" : "w-0 group-hover:w-full"
-                    }`}
-                  />
                 </Link>
               );
             })}
@@ -308,19 +373,20 @@ export default function Navbar() {
         </div>
       )}
 
-      {/* Mobile Backdrop */}
+      {/* Mobile Backdrop (starts below the announcement bar) */}
 
       <div
         aria-hidden="true"
         onClick={closeMobileMenu}
-        className={`fixed inset-0 z-[75] bg-black/60 backdrop-blur-sm transition-opacity duration-300 lg:hidden ${
+        style={{ top: OFFSET }}
+        className={`fixed bottom-0 left-0 right-0 z-[75] bg-black/60 backdrop-blur-sm transition-opacity duration-300 lg:hidden ${
           mobileOpen
             ? "visible opacity-100"
             : "invisible pointer-events-none opacity-0"
         }`}
       />
 
-      {/* Mobile Sidebar */}
+      {/* Mobile Sidebar (starts below the announcement bar) */}
 
       <aside
         id="mobile-sidebar"
@@ -328,11 +394,16 @@ export default function Navbar() {
         aria-modal="true"
         aria-label="Navigation"
         aria-hidden={!mobileOpen}
-        className={`fixed inset-y-0 right-0 z-[80] h-[100dvh] w-full overflow-hidden bg-[#080808] shadow-2xl shadow-black transition-all duration-300 ease-out sm:w-[420px] lg:hidden ${
-          mobileOpen ? "visible translate-x-0" : "invisible translate-x-full"
+        style={{
+          top: OFFSET,
+          height: `calc(100dvh - ${OFFSET})`,
+        }}
+        className={`fixed right-0 z-[80] w-full overflow-hidden bg-[#080808] shadow-2xl shadow-black transition-all duration-300 ease-out sm:w-[420px] lg:hidden ${
+          mobileOpen
+            ? "visible translate-x-0"
+            : "invisible translate-x-full"
         }`}
       >
-
         {/* Main Sidebar */}
 
         <div className="flex h-full flex-col">
@@ -341,7 +412,7 @@ export default function Navbar() {
 
           <div className="flex h-20 shrink-0 items-center justify-between border-b border-white/10 px-5">
 
-            {/* Mobile Logo Icon */}
+            {/* Only LogoIcon on Mobile */}
 
             <Link
               href="/"
@@ -365,7 +436,6 @@ export default function Navbar() {
           {/* Mobile Links */}
 
           <div className="flex-1 overflow-y-auto overscroll-contain px-5 pb-10 pt-5">
-
             <p className="mb-1 text-xs font-semibold uppercase tracking-widest text-white/40">
               Menu
             </p>

@@ -1,3 +1,4 @@
+
 import Link from "next/link";
 
 import {
@@ -11,6 +12,8 @@ import {
 } from "../../assets/icons/icons";
 
 import LogoName from "../../assets/images/svg/LogoName.svg";
+
+const CURRENT_YEAR = "2026";
 
 const quickLinks = [
   { name: "Home", href: "/" },
@@ -40,7 +43,6 @@ const supportLinks = [
 const legalLinks = [
   { name: "Privacy Policy", href: "/privacy-policy" },
   { name: "Terms & Conditions", href: "/terms-and-conditions" },
-  // { name: "Cookie Policy", href: "/cookie-policy" },
 ];
 
 const socialLinks = [
@@ -77,6 +79,7 @@ const socialLinks = [
 ];
 
 /* Reusable link column */
+
 function LinkColumn({ title, links }) {
   return (
     <div>
@@ -99,28 +102,27 @@ function LinkColumn({ title, links }) {
 }
 
 export default function Footer() {
-  /* LogoName can be a static-import object ({ src }) or a plain string */
-  const logoNameSrc = typeof LogoName === "string" ? LogoName : LogoName.src;
+  const logoNameSrc =
+    typeof LogoName === "string" ? LogoName : LogoName.src;
 
   return (
     <footer className="relative overflow-hidden bg-[#080808] text-white">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        {/* Footer Card */}
 
-        {/* =====================================
-            FOOTER CARD
-        ===================================== */}
         <div className="relative rounded-b-[28px] px-6 pb-8 pt-14 sm:px-10 lg:px-16 lg:pt-20">
+          {/* Border */}
 
-          {/* Border that fades out at the top */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 rounded-b-[28px] border-x border-b border-white/70 [-webkit-mask-image:linear-gradient(to_bottom,transparent_0%,black_25%)] [mask-image:linear-gradient(to_bottom,transparent_0%,black_25%)]"
           />
 
-          {/* Main footer */}
-          <div className="relative grid gap-14 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-20">
+          {/* Main Footer */}
 
+          <div className="relative grid gap-14 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-20">
             {/* Company */}
+
             <div className="max-w-sm">
               <Link
                 href="/"
@@ -136,6 +138,7 @@ export default function Footer() {
               </p>
 
               {/* Social Media */}
+
               <div className="mt-8 flex flex-wrap items-center gap-5">
                 {socialLinks.map(({ name, href, Icon }) => (
                   <a
@@ -153,7 +156,8 @@ export default function Footer() {
               </div>
             </div>
 
-            {/* Link columns (3 columns) */}
+            {/* Link Columns */}
+
             <div className="grid grid-cols-2 gap-x-8 gap-y-12 sm:grid-cols-3 lg:grid-cols-[auto_auto_auto] lg:gap-x-16">
               <LinkColumn title="Explore" links={quickLinks} />
               <LinkColumn title="Services" links={services} />
@@ -162,15 +166,17 @@ export default function Footer() {
           </div>
 
           {/* Divider */}
+
           <div
             aria-hidden="true"
             className="relative mt-14 h-px w-full bg-gradient-to-r from-transparent via-white/40 to-transparent"
           />
 
-          {/* Bottom row */}
+          {/* Bottom Row */}
+
           <div className="relative mt-8 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-sm text-white/80 sm:text-base">
-              © {new Date().getFullYear()} MyAgency. All rights reserved.
+              © {CURRENT_YEAR} MyAgency. All rights reserved.
             </p>
 
             <div className="flex flex-wrap gap-x-5 gap-y-3 sm:gap-x-6">
@@ -187,11 +193,11 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* =====================================
-            BIG BRAND IMAGE (LogoName.svg)
-        ===================================== */}
+        {/* Big Brand Image */}
+
         <div className="overflow-hidden pt-3 sm:pt-4">
           {/* eslint-disable-next-line @next/next/no-img-element */}
+
           <img
             src={logoNameSrc}
             alt=""
