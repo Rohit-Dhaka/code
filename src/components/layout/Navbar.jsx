@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useRef, useState } from "react";
@@ -8,17 +9,17 @@ import { Logo, LogoIcon } from "../../assets/icons/icons";
 
 import {
   ArrowUpRight,
-  BookOpen,
-  Briefcase,
   ChevronDown,
-  Home,
-  Info,
-  Layers,
-  Lightbulb,
-  Mail,
   Menu,
   MessageCircle,
   X,
+  Home,
+  UserRound,
+  BriefcaseBusiness,
+  Lightbulb,
+  FolderKanban,
+  Newspaper,
+  Phone,
 } from "lucide-react";
 
 import Container from "../common/Container";
@@ -30,100 +31,101 @@ import MegaMenu, {
 
 const navLinks = [
   { name: "Home", href: "/", icon: Home },
-  { name: "About", href: "/about", icon: Info },
-  { name: "Services", href: "/services", icon: Layers, mega: "services" },
-  { name: "Solutions", href: "/solutions", icon: Lightbulb, mega: "solutions" },
-  { name: "Portfolio", href: "/portfolio", icon: Briefcase },
-  { name: "Blog", href: "/blog", icon: BookOpen },
-  { name: "Contact", href: "/contact", icon: Mail },
+  { name: "About", href: "/about", icon: UserRound },
+  {
+    name: "Services",
+    href: "/services",
+    mega: "services",
+    icon: BriefcaseBusiness,
+  },
+  {
+    name: "Solutions",
+    href: "/solutions",
+    mega: "solutions",
+    icon: Lightbulb,
+  },
+  { name: "Portfolio", href: "/portfolio", icon: FolderKanban },
+  { name: "Blog", href: "/blog", icon: Newspaper },
+  { name: "Contact", href: "/contact", icon: Phone },
 ];
-
-/* CSS variable that always holds the visible height of the announcement bar.
-   Header, backdrop and sidebar all use it, so they start BELOW the bar and
-   the bar stays visible while the sidebar is open. */
-const OFFSET = "var(--announcement-offset, 0px)";
 
 export default function Navbar() {
   const pathname = usePathname();
 
   const [activeMenu, setActiveMenu] = useState(null);
-
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileDropdown, setMobileDropdown] = useState(null);
   const [detail, setDetail] = useState(null);
   const [detailOpen, setDetailOpen] = useState(false);
 
-  const headerRef = useRef(null);
   const timeoutRef = useRef(null);
 
-  /* =========================================
-     ANNOUNCEMENT BAR OFFSET (live)
-
-     Your announcement bar element needs: data-announcement-bar
-
-     - Works if the bar is fixed / sticky / normal (scrolls away)
-     - Works if the bar mounts late or gets dismissed
-     - Writes a CSS variable, so no re-render on scroll
-  ========================================= */
+  /* ANNOUNCEMENT BAR POSITION */
 
   useEffect(() => {
-    let frame = 0;
-    let observedElement = null;
+    let frame = null;
 
-    const resizeObserver = new ResizeObserver(() => schedule());
+    const updatePosition = () => {
+      frame = null;
 
-    function update() {
-      frame = 0;
+      const announcement = document.querySelector(
+        "[data-announcement-bar]"
+      );
 
-      const element = document.querySelector("[data-announcement-bar]");
-
-      if (element !== observedElement) {
-        if (observedElement) resizeObserver.unobserve(observedElement);
-        if (element) resizeObserver.observe(element);
-        observedElement = element;
-      }
-
-      const offset = element
-        ? Math.max(0, Math.round(element.getBoundingClientRect().bottom))
+      const announcementBottom = announcement
+        ? announcement.getBoundingClientRect().bottom
         : 0;
 
-      headerRef.current?.style.setProperty(
-        "--announcement-offset",
-        `${offset}px`
+      document.documentElement.style.setProperty(
+        "--mobile-sidebar-top",
+        `${Math.max(0, Math.round(announcementBottom))}px`
       );
+    };
+
+    const scheduleUpdate = () => {
+      if (frame !== null) return;
+      frame = window.requestAnimationFrame(updatePosition);
+    };
+
+    const announcement = document.querySelector(
+      "[data-announcement-bar]"
+    );
+
+    const resizeObserver = new ResizeObserver(scheduleUpdate);
+
+    if (announcement) {
+      resizeObserver.observe(announcement);
     }
 
-    function schedule() {
-      if (!frame) frame = requestAnimationFrame(update);
-    }
+    scheduleUpdate();
 
-    update();
-
-    window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule);
-
-    /* Catches the bar being added / removed after the first render */
-    const mutationObserver = new MutationObserver(schedule);
-    mutationObserver.observe(document.body, {
-      childList: true,
-      subtree: true,
-    });
+    window.addEventListener("resize", scheduleUpdate);
+    window.addEventListener("scroll", scheduleUpdate, true);
 
     return () => {
-      cancelAnimationFrame(frame);
+      if (frame !== null) {
+        window.cancelAnimationFrame(frame);
+      }
+
       resizeObserver.disconnect();
-      mutationObserver.disconnect();
-      window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
+      window.removeEventListener("resize", scheduleUpdate);
+      window.removeEventListener("scroll", scheduleUpdate, true);
+
+      document.documentElement.style.removeProperty(
+        "--mobile-sidebar-top"
+      );
     };
   }, []);
 
+  /* ACTIVE NAVIGATION */
+
   const isActive = (href) => {
     if (href === "/") return pathname === "/";
+
     return pathname === href || pathname.startsWith(`${href}/`);
   };
 
-  /* Desktop Menu Handlers */
+  /* DESKTOP MENU HANDLERS */
 
   const handleMenuEnter = (menu) => {
     clearTimeout(timeoutRef.current);
@@ -140,15 +142,20 @@ export default function Navbar() {
 
   const toggleDesktopMenu = (menu) => {
     clearTimeout(timeoutRef.current);
-    setActiveMenu((current) => (current === menu ? null : menu));
+
+    setActiveMenu((current) =>
+      current === menu ? null : menu
+    );
   };
 
-  /* Mobile Menu Handlers */
+  /* MOBILE MENU HANDLERS */
 
   const openMobileMenu = () => {
     clearTimeout(timeoutRef.current);
+
     setActiveMenu(null);
     setMobileDropdown(null);
+    setDetail(null);
     setDetailOpen(false);
     setMobileOpen(true);
   };
@@ -160,7 +167,9 @@ export default function Navbar() {
   };
 
   const toggleDropdown = (menu) => {
-    setMobileDropdown((current) => (current === menu ? null : menu));
+    setMobileDropdown((current) =>
+      current === menu ? null : menu
+    );
   };
 
   const openDetail = (menu, id) => {
@@ -168,25 +177,27 @@ export default function Navbar() {
     setDetailOpen(true);
   };
 
-  const closeDetail = () => setDetailOpen(false);
-
   const closeAllMenus = () => {
     clearTimeout(timeoutRef.current);
     setActiveMenu(null);
     closeMobileMenu();
   };
 
-  /* Lock Body Scroll */
+  /* BODY SCROLL LOCK */
 
   useEffect(() => {
-    document.body.style.overflow = mobileOpen ? "hidden" : "";
+    if (!mobileOpen) return;
+
+    const previousOverflow = document.body.style.overflow;
+
+    document.body.style.overflow = "hidden";
 
     return () => {
-      document.body.style.overflow = "";
+      document.body.style.overflow = previousOverflow;
     };
   }, [mobileOpen]);
 
-  /* Escape Key */
+  /* ESCAPE KEY */
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -197,59 +208,57 @@ export default function Navbar() {
       if (detailOpen) {
         setDetailOpen(false);
       } else {
-        setMobileOpen(false);
-        setMobileDropdown(null);
+        closeMobileMenu();
       }
     };
 
     window.addEventListener("keydown", onKeyDown);
 
-    return () => window.removeEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+    };
   }, [mobileOpen, detailOpen]);
 
-  /* Close Mobile Menu on Desktop Resize */
+  /* CLOSE ON DESKTOP RESIZE */
 
   useEffect(() => {
     const onResize = () => {
       if (window.innerWidth >= 1024) {
-        setMobileOpen(false);
-        setDetailOpen(false);
-        setMobileDropdown(null);
+        closeMobileMenu();
       }
     };
 
     window.addEventListener("resize", onResize);
 
-    return () => window.removeEventListener("resize", onResize);
+    return () => {
+      window.removeEventListener("resize", onResize);
+    };
   }, []);
 
-  /* Close Menus After Navigation */
+  /* CLOSE AFTER NAVIGATION */
 
   useEffect(() => {
     setActiveMenu(null);
-    setMobileOpen(false);
-    setDetailOpen(false);
-    setMobileDropdown(null);
+    closeMobileMenu();
   }, [pathname]);
 
-  /* Clear Timeout */
+  /* CLEAR TIMEOUT */
 
   useEffect(() => {
     return () => clearTimeout(timeoutRef.current);
   }, []);
 
   return (
-    <header
-      ref={headerRef}
-      className="sticky z-50 w-full bg-[#080808] text-white"
-      style={{ top: OFFSET }}
-    >
-      {/* Main Navbar */}
+    <header className="relative z-[150] w-full border-b border-border-primary-dark bg-background-primary-dark text-text-primary-dark">
+      {/* MAIN NAVBAR */}
 
-      <nav className="relative z-[60] border-b border-white/10 bg-[#080808]">
-        <Container className="flex h-20 items-center justify-between">
-
-          {/* Desktop Logo */}
+      <nav
+        className={`relative z-[60] border-b border-border-primary-dark bg-background-primary-dark transition-opacity duration-200 ${
+          mobileOpen ? "hidden" : "block"
+        }`}
+      >
+        <Container className="flex h-16 items-center justify-between">
+          {/* DESKTOP LOGO */}
 
           <Link
             href="/"
@@ -257,10 +266,10 @@ export default function Navbar() {
             aria-label="MyAgency Home"
             className="group hidden shrink-0 items-center lg:flex"
           >
-            <Logo className="h-10 w-auto transition-transform duration-300 group-hover:scale-105" />
+            <Logo className="h-9 w-auto transition-transform duration-300 group-hover:scale-105" />
           </Link>
 
-          {/* Mobile Logo Icon */}
+          {/* MOBILE LOGO */}
 
           <Link
             href="/"
@@ -268,10 +277,10 @@ export default function Navbar() {
             aria-label="MyAgency Home"
             className="flex shrink-0 items-center lg:hidden"
           >
-            <LogoIcon className="h-10 w-10" />
+            <LogoIcon className="h-9 w-9" />
           </Link>
 
-          {/* Desktop Navigation */}
+          {/* DESKTOP NAVIGATION */}
 
           <div
             className="hidden h-full items-center gap-6 lg:flex xl:gap-8"
@@ -285,15 +294,15 @@ export default function Navbar() {
                 return (
                   <div
                     key={link.href}
-                    className="flex h-20 items-center gap-1"
+                    className="flex h-16 items-center gap-1"
                     onMouseEnter={() => handleMenuEnter(link.mega)}
                   >
                     <Link
                       href={link.href}
-                      className={`flex h-full items-center font-body text-sm font-medium transition-colors ${
+                      className={`flex h-full items-center font-body text-sm font-medium transition-colors duration-200 ${
                         active || isMegaActive
-                          ? "text-white"
-                          : "text-white/60 hover:text-white"
+                          ? "text-primary"
+                          : "text-text-secondary-dark hover:text-primary"
                       }`}
                     >
                       {link.name}
@@ -304,12 +313,14 @@ export default function Navbar() {
                       onClick={() => toggleDesktopMenu(link.mega)}
                       aria-label={`Toggle ${link.name} menu`}
                       aria-expanded={isMegaActive}
-                      className="flex h-8 w-8 items-center justify-center rounded text-white/50 transition-colors hover:bg-white/10 hover:text-blue-400"
+                      className="flex h-8 w-8 items-center justify-center rounded text-text-secondary-dark transition-colors duration-200 hover:bg-background-secondary-dark hover:text-primary"
                     >
                       <ChevronDown
                         size={15}
                         className={`transition-transform duration-300 ${
-                          isMegaActive ? "rotate-180 text-blue-400" : ""
+                          isMegaActive
+                            ? "rotate-180 text-primary"
+                            : ""
                         }`}
                       />
                     </button>
@@ -322,8 +333,10 @@ export default function Navbar() {
                   key={link.href}
                   href={link.href}
                   onMouseEnter={() => handleMenuEnter(null)}
-                  className={`flex h-full items-center font-body text-sm font-medium transition-colors ${
-                    active ? "text-white" : "text-white/60 hover:text-white"
+                  className={`flex h-16 items-center font-body text-sm font-medium transition-colors duration-200 ${
+                    active
+                      ? "text-primary"
+                      : "text-text-secondary-dark hover:text-primary"
                   }`}
                 >
                   {link.name}
@@ -332,17 +345,17 @@ export default function Navbar() {
             })}
           </div>
 
-          {/* Desktop CTA */}
+          {/* DESKTOP CTA */}
 
           <Link
             href="/contact"
-            className="hidden items-center gap-2 rounded bg-white px-5 py-3 font-body text-sm font-semibold text-black transition-colors hover:bg-blue-100 lg:inline-flex"
+            className="hidden items-center gap-2 rounded bg-primary px-5 py-2.5 font-body text-sm font-semibold text-white transition-colors duration-200 hover:bg-secondary lg:inline-flex"
           >
             Lets Talk
             <ArrowUpRight size={17} />
           </Link>
 
-          {/* Mobile Hamburger */}
+          {/* MOBILE HAMBURGER */}
 
           <button
             type="button"
@@ -350,18 +363,18 @@ export default function Navbar() {
             aria-label="Open navigation"
             aria-expanded={mobileOpen}
             aria-controls="mobile-sidebar"
-            className="flex h-11 w-11 items-center justify-center rounded border border-white/15 text-white lg:hidden"
+            className="flex h-11 w-11 shrink-0 items-center justify-center text-text-primary-dark transition-colors duration-200 hover:text-primary lg:hidden"
           >
-            <Menu size={22} />
+            <Menu size={27} />
           </button>
         </Container>
       </nav>
 
-      {/* Desktop Mega Menu */}
+      {/* DESKTOP MEGA MENU */}
 
       {activeMenu && (
         <div
-          className="absolute left-0 top-full hidden w-full border-t border-white/10 bg-[#080808] shadow-2xl lg:block"
+          className="absolute left-0 top-full hidden w-full border-t border-border-primary-dark bg-background-primary-dark shadow-xl shadow-black/20 lg:block"
           onMouseEnter={() => clearTimeout(timeoutRef.current)}
           onMouseLeave={handleMenuLeave}
         >
@@ -373,20 +386,20 @@ export default function Navbar() {
         </div>
       )}
 
-      {/* Mobile Backdrop (starts below the announcement bar) */}
+      {/* MOBILE BACKDROP */}
 
       <div
         aria-hidden="true"
         onClick={closeMobileMenu}
-        style={{ top: OFFSET }}
-        className={`fixed bottom-0 left-0 right-0 z-[75] bg-black/60 backdrop-blur-sm transition-opacity duration-300 lg:hidden ${
+        style={{ top: "var(--mobile-sidebar-top, 0px)" }}
+        className={`fixed bottom-0 left-0 right-0 z-[160] bg-black/70 backdrop-blur-sm transition-opacity duration-300 lg:hidden ${
           mobileOpen
             ? "visible opacity-100"
             : "invisible pointer-events-none opacity-0"
         }`}
       />
 
-      {/* Mobile Sidebar (starts below the announcement bar) */}
+      {/* MOBILE SIDEBAR */}
 
       <aside
         id="mobile-sidebar"
@@ -395,138 +408,153 @@ export default function Navbar() {
         aria-label="Navigation"
         aria-hidden={!mobileOpen}
         style={{
-          top: OFFSET,
-          height: `calc(100dvh - ${OFFSET})`,
+          top: "var(--mobile-sidebar-top, 0px)",
+          height: "calc(100dvh - var(--mobile-sidebar-top, 0px))",
         }}
-        className={`fixed right-0 z-[80] w-full overflow-hidden bg-[#080808] shadow-2xl shadow-black transition-all duration-300 ease-out sm:w-[420px] lg:hidden ${
+        className={`fixed right-0 z-[170] flex w-full flex-col overflow-hidden border-l border-border-primary-dark bg-background-primary-dark shadow-2xl shadow-black/40 transition-transform duration-300 ease-out sm:w-[420px] lg:hidden ${
           mobileOpen
             ? "visible translate-x-0"
             : "invisible translate-x-full"
         }`}
       >
-        {/* Main Sidebar */}
+        {/* SIDEBAR HEADER */}
 
-        <div className="flex h-full flex-col">
+        <div className="relative z-20 flex h-16 min-h-16 w-full shrink-0 flex-row items-center justify-between border-b border-border-primary-dark bg-background-primary-dark px-5">
+          {/* LOGO LEFT */}
 
-          {/* Mobile Top Bar */}
+          <Link
+            href="/"
+            onClick={closeAllMenus}
+            aria-label="MyAgency Home"
+            className="flex h-12 shrink-0 items-center justify-start"
+          >
+            <LogoIcon className="h-9 w-9" />
+          </Link>
 
-          <div className="flex h-20 shrink-0 items-center justify-between border-b border-white/10 px-5">
+          {/* CLOSE RIGHT */}
 
-            {/* Only LogoIcon on Mobile */}
-
-            <Link
-              href="/"
-              onClick={closeAllMenus}
-              aria-label="MyAgency Home"
-              className="flex items-center"
-            >
-              <LogoIcon className="h-10 w-10" />
-            </Link>
-
-            <button
-              type="button"
-              onClick={closeMobileMenu}
-              aria-label="Close navigation"
-              className="flex h-11 w-11 items-center justify-center rounded border border-white/15 text-white"
-            >
-              <X size={20} />
-            </button>
-          </div>
-
-          {/* Mobile Links */}
-
-          <div className="flex-1 overflow-y-auto overscroll-contain px-5 pb-10 pt-5">
-            <p className="mb-1 text-xs font-semibold uppercase tracking-widest text-white/40">
-              Menu
-            </p>
-
-            <nav className="divide-y divide-white/10">
-              {navLinks.map((link) => {
-                const Icon = link.icon;
-                const active = isActive(link.href);
-
-                const rowClass = `flex w-full items-center gap-4 py-4 text-left font-body text-base transition-colors ${
-                  active ? "text-blue-400" : "text-white/85 hover:text-white"
-                }`;
-
-                if (link.mega) {
-                  const isOpen = mobileDropdown === link.mega;
-
-                  return (
-                    <div key={link.href}>
-                      <button
-                        type="button"
-                        onClick={() => toggleDropdown(link.mega)}
-                        aria-expanded={isOpen}
-                        className={rowClass}
-                      >
-                        <Icon size={20} className="shrink-0" />
-
-                        <span className="flex-1">{link.name}</span>
-
-                        <ChevronDown
-                          size={18}
-                          className={`transition-transform duration-300 ${
-                            isOpen
-                              ? "rotate-180 text-blue-400"
-                              : "text-white/40"
-                          }`}
-                        />
-                      </button>
-
-                      <div
-                        inert={!isOpen}
-                        className={`grid transition-all duration-300 ease-in-out ${
-                          isOpen
-                            ? "grid-rows-[1fr] opacity-100"
-                            : "grid-rows-[0fr] opacity-0"
-                        }`}
-                      >
-                        <div className="min-h-0 overflow-hidden">
-                          <MobileCategoryList
-                            type={link.mega}
-                            onSelect={(id) => openDetail(link.mega, id)}
-                            onClose={closeMobileMenu}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  );
-                }
-
-                return (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    onClick={closeMobileMenu}
-                    className={rowClass}
-                  >
-                    <Icon size={20} className="shrink-0" />
-                    <span className="flex-1">{link.name}</span>
-                  </Link>
-                );
-              })}
-            </nav>
-
-            {/* Mobile CTA */}
-
-            <Link
-              href="/contact"
-              onClick={closeMobileMenu}
-              className="mt-8 flex w-full items-center justify-center gap-3 rounded bg-white px-5 py-4 font-body text-sm font-semibold text-black transition-colors hover:bg-blue-100"
-            >
-              <MessageCircle size={17} />
-              Lets Talk
-              <ArrowUpRight size={17} />
-            </Link>
-          </div>
+          <button
+            type="button"
+            onClick={closeMobileMenu}
+            aria-label="Close navigation"
+            className="flex h-11 w-11 shrink-0 items-center justify-center text-text-primary-dark transition-colors duration-200 hover:text-primary"
+          >
+            <X size={27} />
+          </button>
         </div>
 
-        {/* Mobile Category Detail Page */}
+        {/* SCROLLABLE NAVIGATION CONTENT */}
+
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-10 pt-3">
+          <nav>
+            {navLinks.map((link) => {
+              const active = isActive(link.href);
+              const Icon = link.icon;
+
+              const rowClass = `flex w-full items-center justify-between py-5 text-left font-body text-[17px] leading-7 transition-colors duration-200 ${
+                active
+                  ? "text-primary"
+                  : "text-text-secondary-dark hover:text-primary"
+              }`;
+
+              const content = (
+                <>
+                  <span className="flex items-center gap-4">
+                    <Icon
+                      size={21}
+                      strokeWidth={1.7}
+                      className={`shrink-0 transition-colors duration-200 ${
+                        active
+                          ? "text-primary"
+                          : "text-text-muted"
+                      }`}
+                    />
+
+                    <span>{link.name}</span>
+                  </span>
+
+                  {link.mega && (
+                    <ChevronDown
+                      size={20}
+                      className={`shrink-0 text-text-muted transition-transform duration-300 ${
+                        mobileDropdown === link.mega
+                          ? "rotate-180 text-primary"
+                          : ""
+                      }`}
+                    />
+                  )}
+                </>
+              );
+
+              if (link.mega) {
+                const isOpen = mobileDropdown === link.mega;
+
+                return (
+                  <div
+                    key={link.href}
+                    className="border-b border-border-primary-dark"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => toggleDropdown(link.mega)}
+                      aria-expanded={isOpen}
+                      className={rowClass}
+                    >
+                      {content}
+                    </button>
+
+                    <div
+                      inert={!isOpen}
+                      className={`grid transition-all duration-300 ease-in-out ${
+                        isOpen
+                          ? "grid-rows-[1fr] opacity-100"
+                          : "grid-rows-[0fr] opacity-0"
+                      }`}
+                    >
+                      <div className="min-h-0 overflow-hidden">
+                        <MobileCategoryList
+                          type={link.mega}
+                          onSelect={(id) =>
+                            openDetail(link.mega, id)
+                          }
+                        />
+                      </div>
+                    </div>
+                  </div>
+                );
+              }
+
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  onClick={closeMobileMenu}
+                  className={`${rowClass} border-b border-border-primary-dark`}
+                >
+                  {content}
+                </Link>
+              );
+            })}
+          </nav>
+
+          {/* MOBILE CTA */}
+
+          <Link
+            href="/contact"
+            onClick={closeMobileMenu}
+            className="mt-6 flex w-full items-center justify-center gap-3 rounded bg-primary px-5 py-4 font-body text-sm font-semibold text-white transition-colors duration-200 hover:bg-secondary"
+          >
+            <MessageCircle size={17} />
+            Lets Talk
+            <ArrowUpRight size={17} />
+          </Link>
+        </div>
+
+        {/* CATEGORY DETAIL PANEL */}
 
         <div
           aria-hidden={!detailOpen}
-          className={`absolute inset-0 z-10 bg-[#080808] transition-all duration-300 ease-out ${
+          className={`absolute inset-x-0 bottom-0 top-16 z-10 border-l border-border-primary-dark bg-background-primary-dark transition-all duration-300 ease-out ${
             detailOpen
               ? "visible translate-x-0"
               : "invisible translate-x-full"
@@ -537,7 +565,7 @@ export default function Navbar() {
               key={`${detail.menu}-${detail.id}`}
               type={detail.menu}
               categoryId={detail.id}
-              onBack={closeDetail}
+              onBack={() => setDetailOpen(false)}
               onClose={closeMobileMenu}
             />
           )}

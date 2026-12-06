@@ -22,8 +22,10 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className="antialiased">
-        <Announcementbar />
-        <Navbar />
+     <div className="sticky top-0 z-[100] w-full">
+  <Announcementbar />
+  <Navbar />
+</div>
 
         <main>{children}</main>
 

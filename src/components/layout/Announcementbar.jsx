@@ -4,26 +4,27 @@ import { ArrowRight, Sparkles } from "lucide-react";
 
 export default function Announcementbar() {
   return (
-    <div className="relative z-50 overflow-hidden bg-blue-600 px-4 py-1 text-white">
-      <div className="mx-auto flex items-center justify-center gap-2">
-
+    <div
+      data-announcement-bar
+      className="relative z-[110] w-full bg-primary px-3 py-1 text-white sm:px-4"
+    >
+      <div className="mx-auto flex min-h-6 max-w-[1400px] items-center justify-center gap-2">
         <Sparkles
           size={15}
-          className="hidden shrink-0 sm:block"
+          className="hidden shrink-0 text-white/90 sm:block"
         />
 
-        <p className="text-center text-xs font-medium sm:text-sm">
-          Have a project in mind? Lets build something amazing together.
+        <p className="text-center text-[11px] font-medium leading-5 sm:text-sm">
+          hihi
         </p>
 
         <Link
           href="/contact"
-          className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold underline underline-offset-4 transition-opacity hover:opacity-75 sm:text-sm"
+          className="inline-flex shrink-0 items-center gap-1 text-[11px] font-semibold underline underline-offset-4 transition-opacity hover:opacity-75 sm:text-sm"
         >
           Lets Talk
-          <ArrowRight size={14} />
+          <ArrowRight size={13} />
         </Link>
-
       </div>
     </div>
   );
